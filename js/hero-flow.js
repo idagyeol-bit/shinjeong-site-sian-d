@@ -58,3 +58,9 @@ function loop(){var li=hs.querySelector('li.on');if(li!==shown){if(shown){var o=
   if(li&&!document.hidden){var box=li.querySelector('.pins');if(box){var ready=performance.now()-tOn>(mob.matches?250:760);place(li);if(ready)box.classList.add('on')}}
   requestAnimationFrame(loop)}
 })();
+/* 시안D 4차 (2026-11-30): 첫 화면 '큰 숫자' — 4초마다 다음 숫자로, 숫자 단추를 누르면 그 숫자로 가서 12초 머문다. 움직임을 줄이는 설정이면 저절로 넘어가지 않는다 */
+(function(){var hy=document.getElementById('hy');if(!hy)return;var it=hy.querySelectorAll('.hy__i'),tb=hy.querySelectorAll('.hy__tab'),n=it.length,cur=0,tm=null,still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function show(k){cur=(k+n)%n;for(var i=0;i<n;i++){var on=i===cur;it[i].classList.toggle('on',on);if(tb[i]){tb[i].classList.remove('on');tb[i].setAttribute('aria-pressed',on?'true':'false')}}if(tb[cur]){void tb[cur].offsetWidth;tb[cur].classList.add('on')}}
+function run(ms){clearTimeout(tm);if(still)return;hy.classList.add('auto');tm=setTimeout(function(){if(!document.hidden)show(cur+1);run(4000)},ms)}
+for(var i=0;i<tb.length;i++)(function(k){tb[k].addEventListener('click',function(){hy.classList.remove('auto');show(k);clearTimeout(tm);if(!still)tm=setTimeout(function(){show(cur+1);run(4000)},12000)})})(i);
+show(0);run(4000)})();

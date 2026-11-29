@@ -4,28 +4,13 @@
    - 숫자와 회사 정보(사실)는 여기서 바꿀 수 없다. 시안은 한국어만 만든다.
    - 바꾼 뒤에는 node tools/build.js 로 다시 만든다(기본판과 모든 시안이 함께 만들어진다). */
 
+/* 시안D 2차 (2026-11-30 이다결 님 결정): 시험 페이지는 기본판과 같고, 첫 화면 위쪽만 '큰 숫자 + 한 줄'이다.
+   (예전 시험 설정 — 초록 색 값 · 옛 구역 순서 — 은 뺐다. 기본판으로 옮기려면 tools/site.config.js 의 hero.flow.years.on 을 true 로) */
 module.exports = {
   label: '시험 시안',
-  tokens: {
-    color: {
-      '--brand': '#1f7a4d',
-      '--brand-hover': '#17603c',
-      '--brand-tint': '#e9f4ee'
-    }
-  },
-  home: {
-    sections: [
-      { id: 'trust', bg: 'white' },
-      { id: 'what', bg: 'white' },
-      { id: 'process', bg: 'navy' },
-      { id: 'projects', bg: 'soft' },
-      { id: 'scenes', bg: 'soft' },
-      { id: 'company', bg: 'white' }
-    ],
-    copy: {
-      cta: {
-        title: '현장 상황을<br>알려 주세요'
-      }
+  hero: {
+    flow: {
+      years: { on: true }
     }
   }
 };
