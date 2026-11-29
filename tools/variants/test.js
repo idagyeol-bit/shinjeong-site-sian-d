@@ -5,12 +5,22 @@
    - 바꾼 뒤에는 node tools/build.js 로 다시 만든다(기본판과 모든 시안이 함께 만들어진다). */
 
 /* 시안D 2차 (2026-11-30 이다결 님 결정): 시험 페이지는 기본판과 같고, 첫 화면 위쪽만 '큰 숫자 + 한 줄'이다.
-   (예전 시험 설정 — 초록 색 값 · 옛 구역 순서 — 은 뺐다. 기본판으로 옮기려면 tools/site.config.js 의 hero.flow.years.on 을 true 로) */
+   (예전 시험 설정 — 초록 색 값 · 옛 구역 순서 — 은 뺐다. 기본판으로 옮기려면 tools/site.config.js 의 hero.flow.years.on 을 true 로)
+   시안D 6차 (같은 날 '겹치는 것부터 빼기'): 첫 페이지 구역을 사업분야 → 실제 현장 → 회사 소개 한 줄로 줄이고(quick · unmanned14 빼기, company → companyLine),
+   다섯 칸 아래 문의 띠를 '로봇 라인업 보기' 한 줄로 바꿨다(hero.flow.lean). 기본판으로 옮기려면 같은 값을 tools/site.config.js 에 적는다 */
 module.exports = {
   label: '시험 시안',
   hero: {
     flow: {
-      years: { on: true }
+      years: { on: true },
+      lean: true
     }
+  },
+  home: {
+    sections: [
+      { id: 'what5', bg: 'white' },
+      { id: 'field', bg: 'white' },
+      { id: 'companyLine', bg: 'white' }
+    ]
   }
 };

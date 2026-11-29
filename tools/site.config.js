@@ -138,6 +138,10 @@ module.exports = {
          on: true 면 표어 · 소개 글 · 숫자 넷 · 분야 단추 자리에 이 화면이 대신 나온다(다섯 칸 그림과 문의 띠는 그대로). 기본판은 false.
          title = 가장 큰 말(무엇을 하는 회사인가) · safety = 표어 옆 연결 글자 · items = [큰 숫자, 단위, 숫자 아래 큰 글, 아래 줄 머리, 아래 줄 글] 넷(4초씩 차례로).
          숫자는 모두 이미 사이트에 있는 사실이다: 설립 연도 · 연구소 설립(① 연혁 2017.11) · 1~5세대(② 세대표) · 170여 건(① 2020~2023 실적표). '설립' 뒤에 업종을 붙이지 않는다(1992 = 신학상사 설립). 숫자 안 사진은 css/site.css '.hy__i--1~4' */
+      /* 시안D 6차 (2026-11-30 이다결 님 결정 '겹치는 것부터 빼기' — 시험 페이지 test/ 에서 먼저 본다):
+         lean: true 면 다섯 칸 그림 아래 문의 띠(대표 전화 · PDF · 현장 문의 — 머리말 · 바닥글과 겹침)를 빼고 그 자리에 '로봇 라인업 보기' 한 줄(leanLink)만 둔다. 기본판은 false */
+      lean: true,
+      leanLink: { text: '로봇 라인업 보기', href: 'unmanned.html#robots' },
       years: {
         on: true,
         title: '석유화학 · 정유 플랜트의 탱크와 반응기를 클리닝합니다',
@@ -246,10 +250,10 @@ module.exports = {
       //   // 시안C 24차: 숫자 줄 — 첫 화면 바로 아래 흰 줄 네 칸(4년 연속 · 170여 건 · 1~5세대 · 특허 8건)
       // { id: 'why2', bg: 'white' },      // 시안C 27차: 빼기 — 시안C 24차: 왜 로봇인가 — 기술소개서 4쪽 숫자(1.5명 · 50명 · 200회) → 그래서 로봇이 먼저
       // { id: 'how2', bg: 'soft' },       // 시안C 27차: 빼기(첫 화면 03 · 04 칸과 같은 내용) — 시안C 24차: 어떻게 일하나 — 단면도(선이 그려진다) · 설비 안/밖/그다음 · "사람이 없는 곳에 인명 사고도 없다."
-      { id: 'quick', bg: 'white' },     // 시안C 45차: 무엇을 확인하러 오셨나요 — 질문 다섯 → 한 줄 답 → 그 쪽으로(tools/build.js QUICK)
+      // { id: 'quick', bg: 'white' },     // 시안C 45차: 무엇을 확인하러 오셨나요 — 질문 다섯 → 한 줄 답 → 그 쪽으로(tools/build.js QUICK)
       { id: 'what5', bg: 'white' },     // 시안C 24차: 무슨 일을 하나 — 사업 다섯 칸(사진 · 번호 · 이름 · 현장). 27차: 번호 빼고 실적 한 줄(copy.what5)
       { id: 'field', bg: 'white' },     // 시안C 27차: 실제 현장 — 사진 넷(tools/build.js FLOW.field)
-      { id: 'unmanned14', bg: 'soft' },  // 시안C 14차: 새 모양(안/밖 사진 한 쌍 + 로봇 다섯, 색은 초록 하나 · 10차 모양은 id 'unmanned'). 11차: 연회색. 시안C 7차: 무인 솔루션 — 로봇 네 대(이름 + 세 단어). 글은 copy.unmanned, 목록은 tools/build.js UNMANNED_BOTS
+      // { id: 'unmanned14', bg: 'soft' },  // 시안C 14차: 새 모양(안/밖 사진 한 쌍 + 로봇 다섯, 색은 초록 하나 · 10차 모양은 id 'unmanned'). 11차: 연회색. 시안C 7차: 무인 솔루션 — 로봇 네 대(이름 + 세 단어). 글은 copy.unmanned, 목록은 tools/build.js UNMANNED_BOTS
       // { id: 'trust', bg: 'navy' },  // 시안C 24차: 빼기 — numbers · why2 와 겹침(영문판 숫자는 생성기가 남기는 주석 trust-numbers 에서 읽는다)     // 숫자 띠 (200회 · 170여 건 · 특허 · 면허, 주요 현장) — 7차: 무인 솔루션 아래로. 시안B 24차: 남색 풀블리드 띠
       // { id: 'whatList', bg: 'soft' },  // 시안C 24차: 빼기 — what5(사업 다섯 칸)로  // 메인 빼기(2026-11-01): 사업분야 + 적용 사례를 한 줄 목록 하나로. 예전 카드는 { id: 'whatChart', bg: 'soft' } · { id: 'cases', bg: 'white' }
       // { id: 'whatChart', bg: 'soft' }, // 시안C 4차: 사업분야 차트. 배치는 look.chartLayout('compact' 5차 / 'five' / 'lead')
@@ -257,7 +261,8 @@ module.exports = {
       // { id: 'process', bg: 'navy' },   // 현장 진행 방식 — 7차: 메인에서 뺐다(무인 솔루션이 맡음). 줄 앞의 // 를 지우면 다시 생긴다
       // { id: 'envB', bg: 'white' },     // 환경 띠 — 7차: 메인에서 빼고 회사 소개 안 한 줄로(copy.company.env). 줄 앞의 // 를 지우면 다시 생긴다
       // { id: 'scenes', bg: 'soft' }, // 현장의 장면 (사진 카드 세 장) — 시안 B 에서는 뺐다
-      { id: 'company', bg: 'soft' }    // 회사 소개 — 7차: 사진 50%·글 50%(copy.company.half), 바탕 soft(앞 구역 white 와 구분)
+      // { id: 'company', bg: 'soft' }    // 회사 소개 — 7차: 사진 50%·글 50%(copy.company.half), 바탕 soft(앞 구역 white 와 구분)
+      { id: 'companyLine', bg: 'white' }
     ],
 
     /* ⑦ 메인 문구 — 지금 글자 그대로. 숫자가 들어가는 자리는 {n} 같은 자리표시다 */

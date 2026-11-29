@@ -2630,6 +2630,15 @@ ${pcards(c.cards.map((k) => k.photo), c.cards.map((k) => k.title), null, c.cards
   },
 
   /* 회사 소개 — 소개 문장(C.intro)과 연도 숫자는 사실 데이터라 여기에 둔다 */
+  /* 시안D 6차 (2026-11-30): 회사 소개 한 줄 — 첫 화면 머리글(설립 연도 · 업종)과 '회사 소개 자세히 보기' 단추 글자를 그대로 다시 쓴다(새 문장 없음). 큰 회사 소개 구역(company) 대신 쓴다 */
+  companyLine: (bg) => {
+    const c = CFG.home.copy.company;
+    return `  <!-- ===== 회사 소개 한 줄 (시안D 6차) ===== -->
+  <section class="section${BG_CLASS[bg]} col1" id="company" aria-label="${esc(c.title)}">
+    <div class="wrap col1__in"><p>${esc(fill(CFG.hero.flow.eyebrow, { founded: C.founded }))}</p><a href="company.html">${c.button} ${arrow(18)}</a></div>
+  </section>
+`;
+  },
   company: (bg) => {
     const c = CFG.home.copy.company;
     /* 시안C 8차(c.layout === 'bleed'): 사진 50%(화면 왼쪽 끝까지) · 글 50%. 제목은 메시지 한 줄(c.headline), 숫자 셋은 글 안에.
@@ -2953,7 +2962,7 @@ function heroFlow() {
   const b = (x) => t(x).replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>');   // **굵게** (표어에서는 초록 밑줄 강조, 28차)
   const A = 'assets/hero-flow/';
   const li = FLOW.steps.map((st, i) => `<li${st.robot ? ' class="rbt"' : ''}><i class="bar"></i><button type="button" class="sb" aria-expanded="false"><span class="ph">${st.robot ? `<span class="rbadge">${t(st.robot)}</span>` : ''}<img src="${A}${st.vd.replace('v', 'p')}.webp" alt="" class="po" width="1600" height="944" decoding="async"${i ? ' loading="eager"' : ' fetchpriority="high"'}><video class="vd" muted playsinline preload="${i ? 'none' : 'auto'}" src="${A}${st.vd}.mp4"></video><span class="pins" data-v="${st.vd}" aria-hidden="true">${(st.pins || []).map((q) => `<span class="pin" data-id="${q[0]}" data-side="${q[3]}" data-dy="${q[4]}"${q[6] ? ` data-dx="${q[6]}"` : ''}${q[5] ? ' data-m="1"' : ''}><i class="pd"></i><i class="pk"></i><b>${esc(q[1])}${q[2] ? `<small>${esc(q[2])}</small>` : ''}</b></span>`).join('')}</span></span><span class="tx"><em>${String(i + 1).padStart(2, '0')}</em><b>${t(st.title)}</b><span class="tg">${t(st.tag)}</span><span class="ds">${b(st.desc)}</span><span class="ef">${t(st.eff)}</span></span><i class="cv" aria-hidden="true">+</i></button></li>`).join('');
-  const html = `  <!-- ===== 히어로: 표어 + 일하는 순서 다섯 칸 (큰 틀 'flow', 시안C 27차) ===== -->
+  let html = `  <!-- ===== 히어로: 표어 + 일하는 순서 다섯 칸 (큰 틀 'flow', 시안C 27차) ===== -->
 <section class="hx" id="hx" aria-label="${esc(C.brand)} 소개"><svg class="hxsky" viewBox="0 0 1440 260" preserveAspectRatio="xMidYMax slice" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.2"><path d="M0 259.5H1440"/><path d="M60 259V170h120v89M60 170q60-22 120 0M70 200h100M70 230h100"/><path d="M200 259V150h150v109M200 150q75-26 150 0M210 185h130M210 220h130"/><path d="M420 259V60h26v199M415 60h36M415 110h36M415 160h36M415 210h36M433 60V30"/><path d="M480 259V95h20v164M476 95h28M476 140h28M476 185h28M490 95V70"/><path d="M540 259V120h52v139M540 160h52M540 200h52M566 120V96"/><path d="M620 259V200h300v59M620 225h300M650 200v59M710 200v59M770 200v59M830 200v59M890 200v59"/><path d="M955 259V40h10v219M960 40V20M950 30h20"/><path d="M1000 259V178h170v81M1000 178q85-26 170 0M1012 212h146M1012 240h146"/><path d="M1190 259V140h40v119M1184 140h52M1184 180h52M1184 220h52"/><path d="M1260 259V190h150v69M1260 190q75-20 150 0M1272 225h126"/><path d="M180 240h20M350 240h70M446 240h34M592 240h28M920 240h35M965 240h35M1170 240h20M1230 240h30" stroke-dasharray="3 4"/></g></svg><div class="wrap"><div class="hxh"><div class="hxl"><p class="eb" id="hxe">${t(f.eyebrow)}</p><h1 id="hxt" class="qt">${f.title.map((x, i) => `<span class="${i ? 'q2' : 'q1'}">${i ? '' : '<i class="qo" aria-hidden="true">“</i>'}${b(x)}${i === f.title.length - 1 ? '<i class="qc" aria-hidden="true">”</i>' : ''}</span>`).join('')}</h1>${f.gain ? `<p class="hxg">${b(f.gain)}</p>` : ''}${f.safety ? `<a class="hxsafe" href="${esc(f.safety.href)}">${t(f.safety.text)} ${arrow(14)}</a>` : ''}</div>
 <div class="hxr2"><p class="lede"><span class="lw">${b(f.lede.pc)}</span><span class="lm">${b(f.lede.m)}</span><span class="lt">${b(f.lede.tail)}</span></p>   <!-- 56차: 휴대폰은 표어 아래 한 줄(gain)과 겹치는 뒷문장을 줄여 다섯 장면이 첫 화면에 보이게 -->
 <ul class="meta">${f.meta.map(([n, u, l]) => `<li><b>${t(n)}${u ? `<small>${t(u)}</small>` : ''}</b>${t(l)}</li>`).join('')}</ul>
@@ -2962,6 +2971,8 @@ function heroFlow() {
 <div class="hxa"><div class="hxa__t"><b>${t(f.ask.title)}</b><span>${t(f.ask.sub)}</span></div><div class="hxa__l">${f.actions.map((a) => a.kind === 'btn' ? `<a class="hxa__btn" href="${esc(a.href)}">${t(a.label)} ${arrow(18)}</a>` : `<a class="hxa__i hxa__${a.kind}" href="${esc(a.kind === 'tel' ? 'tel:' + C.tel : a.href)}"${a.kind === 'pdf' ? ' target="_blank" rel="noopener"' : ''}><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${a.kind === 'tel' ? '<path d="M6.6 3.5h3l1.5 4.2-2 1.4a12 12 0 0 0 5.8 5.8l1.4-2 4.2 1.5v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>' : '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>'}</svg></i><span><small>${t(a.small)}</small><b>${a.kind === 'tel' ? esc(C.tel) : t(a.label)}</b></span></a>`).join('')}</div></div><p class="hxn">${t(f.note)}</p></div></section>
 `;
   /* 시안D 2차 (2026-11-30): 설정 hero.flow.years.on 이 true 면 위쪽(표어 · 소개 글 · 숫자 넷 · 분야 단추)을 '큰 숫자 + 한 줄' 화면으로 바꾼다. 다섯 칸 그림 아래는 그대로 */
+  /* 시안D 6차: 설정 hero.flow.lean 이 true 면 다섯 칸 아래 문의 띠를 빼고 '로봇 라인업 보기' 한 줄만 */
+  if (f.lean) html = html.replace(/<div class="hxa">[\s\S]*?<\/div><\/div><p class="hxn">/, `<p class="hxmore"><a href="${esc(f.leanLink.href)}">${t(f.leanLink.text)} ${arrow(16)}</a></p><p class="hxn">`);
   const y = f.years;
   if (!y || !y.on) return html;
   const a0 = html.indexOf('<div class="hxh">'), z0 = html.indexOf('<div class="hsh">');
