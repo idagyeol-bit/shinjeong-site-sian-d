@@ -1423,7 +1423,7 @@ ${ogTag(o.file)}
 <link rel="preload" href="assets/fonts/sub/PretendardVariable-0.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="css/${V ? `tokens.${V.name}.css` : 'tokens.css'}">
 <link rel="stylesheet" href="css/site.css">
-${!marked && o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>\n` : ''}</head>
+${!marked && o.jsonld ? `<script type="application/ld+json">${JSON.stringify(o.jsonld)}</script>\n` : ''}${moHead()}</head>
 <body class="moB-root" data-page="${o.page}"${o.page === 'home' && (CFG.frame.hero === 'reel' || CFG.frame.hero === 'slides' || CFG.frame.hero === 'lines' || CFG.frame.hero === 'statement' || CFG.frame.hero === 'film' || CFG.frame.hero === 'story' || CFG.frame.hero === 'flow') ? ` data-hero="${CFG.frame.hero}"` : ''}>
 <a class="skip-link" href="#main">본문 바로가기</a>
 ${V ? `<div class="pvbar" role="note">검토용 ${esc(V.label)}입니다 · <a href="../index.html">기본판 보기</a> · 공식 홈페이지 <a href="${OFFICIAL_SITE.url}" target="_blank" rel="noopener">${OFFICIAL_SITE.label}</a></div>\n`
@@ -1624,7 +1624,7 @@ const MAIN_END = '</main>\n\n';
 function foot(extraJs) {
   return `<script src="js/site.js"></script>
 <script src="js/moB.js"></script>
-${(extraJs || []).map((f) => `<script src="js/${f}"></script>`).join('\n')}${extraJs && extraJs.length ? '\n' : ''}</body>
+${(extraJs || []).map((f) => `<script src="js/${f}"></script>`).join('\n')}${extraJs && extraJs.length ? '\n' : ''}${moOn() ? '<script src="js/motion.js"></script>\n' : ''}</body>
 </html>
 `;
 }
@@ -2967,6 +2967,13 @@ const clientOf = (date, name) => {   // 로봇 투입 기록 한 줄의 발주�
   return hit.length === 1 ? hit[0][1] : '';
 };
 const clBars = (rows) => { const max = Math.max(...rows.map((r) => r[1])); return `<ul class="clb">${rows.map(([n, c]) => `<li><b>${esc(n)}</b><span class="clb__bar" aria-hidden="true"><i style="width:${(c / max * 100).toFixed(1)}%"></i></span><em>${c}<small>건</small></em></li>`).join('')}</ul>`; };
+/* ===== 시안D 13차 (2026-12-01 이다결 님 지시 '스크롤 움직임 여섯 가지 · 차분한 판'): 설정 look.scrollMotion 이 true 면 =====
+   ① 머리(head)에 작은 스크립트 — <html> 에 mo-on 을 붙인다(숨긴 처음 상태는 이 클래스가 있을 때만). js/motion.js 가 3초 안에 살아나지 않으면 다시 뗀다(스크립트가 실패해도 내용이 보이게)
+   ② 모든 쪽 끝에 js/motion.js (지문 ?v= 는 bust() 가 붙인다) ③ 메인 다섯 단계 위에 가는 선 한 줄(.hsl — 단계마다 동그라미 하나).
+   글 · 숫자 · 사진 · 칸의 순서는 바꾸지 않는다. 움직임은 css/site.css '시안D 13차' 와 js/motion.js. 영문판(en/)에는 넣지 않는다 */
+const moOn = () => !!(CFG.look && CFG.look.scrollMotion);
+const moHead = () => moOn() ? "<script>(function(d){d.classList.add('mo-on');setTimeout(function(){if(!window.__mo)d.classList.remove('mo-on')},3000)})(document.documentElement)</script>\n" : '';
+const moLine = () => moOn() ? `<div class="hsl" aria-hidden="true"><i></i>${FLOW.steps.map((x, i) => `<b style="left:${((i + 0.5) / FLOW.steps.length * 100).toFixed(1)}%"></b>`).join('')}</div>` : '';
 /* ===== 시안D 12차 (2026-12-01 이다결 님 지시 '한 사실은 한 집에'): 설정 look.oneHome 이 true 면 다른 쪽이 주인인 내용을 한 줄로 줄인다 =====
    적용 사례(주인 = 기록): 분야 사진을 작게(260x190), 칸 아래 작은 사진 두 장은 빼고 문의 · 업무 보기는 기록 바로 아래 오른쪽으로.
    빼는 작은 사진 가운데 ONE_MOVE 의 넉 장은 그 분야 상세 쪽 '작업 장면 아래 작은 사진 줄'로 옮긴다(설명 글은 사진 목록 그대로). 나머지 여섯 장은 다른 쪽에 이미 있다.
@@ -2991,7 +2998,7 @@ function heroFlow() {
 <div class="hxr2"><p class="lede"><span class="lw">${b(f.lede.pc)}</span><span class="lm">${b(f.lede.m)}</span><span class="lt">${b(f.lede.tail)}</span></p>   <!-- 56차: 휴대폰은 표어 아래 한 줄(gain)과 겹치는 뒷문장을 줄여 다섯 장면이 첫 화면에 보이게 -->
 <ul class="meta">${f.meta.map(([n, u, l]) => `<li><b>${t(n)}${u ? `<small>${t(u)}</small>` : ''}</b>${t(l)}</li>`).join('')}</ul>
 <nav class="hxgo" aria-label="분야 바로 가기"><span class="hxgo__k">분야 바로 가기</span>${SERVICES.map((x) => `<a href="${x.file}">${esc(x.title)}</a>`).join('')}</nav></div></div>   <!-- 시안C 46차: 신정개발을 이미 아는 손님은 첫 화면에서 바로 자기 분야로 -->
-<div class="hsh"><b>${t(f.stripTitle)}</b><span class="hsp">${t(f.hintPc)}</span><span class="hsm">${t(f.hintM)}</span></div><ol class="hs" id="hs">${li}</ol>
+<div class="hsh"><b>${t(f.stripTitle)}</b><span class="hsp">${t(f.hintPc)}</span><span class="hsm">${t(f.hintM)}</span></div>${moLine()}<ol class="hs" id="hs">${li}</ol>
 <div class="hxa"><div class="hxa__t"><b>${t(f.ask.title)}</b><span>${t(f.ask.sub)}</span></div><div class="hxa__l">${f.actions.map((a) => a.kind === 'btn' ? `<a class="hxa__btn" href="${esc(a.href)}">${t(a.label)} ${arrow(18)}</a>` : `<a class="hxa__i hxa__${a.kind}" href="${esc(a.kind === 'tel' ? 'tel:' + C.tel : a.href)}"${a.kind === 'pdf' ? ' target="_blank" rel="noopener"' : ''}><i aria-hidden="true"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">${a.kind === 'tel' ? '<path d="M6.6 3.5h3l1.5 4.2-2 1.4a12 12 0 0 0 5.8 5.8l1.4-2 4.2 1.5v3a2 2 0 0 1-2.2 2A16.6 16.6 0 0 1 4.6 5.7a2 2 0 0 1 2-2.2z"/>' : '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M12 11v6M9.5 14.5 12 17l2.5-2.5"/>'}</svg></i><span><small>${t(a.small)}</small><b>${a.kind === 'tel' ? esc(C.tel) : t(a.label)}</b></span></a>`).join('')}</div></div><p class="hxn">${t(f.note)}</p></div></section>
 `;
   /* 시안D 2차 (2026-11-30): 설정 hero.flow.years.on 이 true 면 위쪽(표어 · 소개 글 · 숫자 넷 · 분야 단추)을 '큰 숫자 + 한 줄' 화면으로 바꾼다. 다섯 칸 그림 아래는 그대로 */
