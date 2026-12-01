@@ -2967,6 +2967,13 @@ const clientOf = (date, name) => {   // 로봇 투입 기록 한 줄의 발주�
   return hit.length === 1 ? hit[0][1] : '';
 };
 const clBars = (rows) => { const max = Math.max(...rows.map((r) => r[1])); return `<ul class="clb">${rows.map(([n, c]) => `<li><b>${esc(n)}</b><span class="clb__bar" aria-hidden="true"><i style="width:${(c / max * 100).toFixed(1)}%"></i></span><em>${c}<small>건</small></em></li>`).join('')}</ul>`; };
+/* ===== 시안D 12차 (2026-12-01 이다결 님 지시 '한 사실은 한 집에'): 설정 look.oneHome 이 true 면 다른 쪽이 주인인 내용을 한 줄로 줄인다 =====
+   적용 사례(주인 = 기록): 분야 사진을 작게(260x190), 칸 아래 작은 사진 두 장은 빼고 문의 · 업무 보기는 기록 바로 아래 오른쪽으로.
+   빼는 작은 사진 가운데 ONE_MOVE 의 넉 장은 그 분야 상세 쪽 '작업 장면 아래 작은 사진 줄'로 옮긴다(설명 글은 사진 목록 그대로). 나머지 여섯 장은 다른 쪽에 이미 있다.
+   회사 소개(주인 = 인사말 · 연혁 · 회사 자료): '하는 일' 칸은 한 줄 + 회사 자료. 무인 솔루션(주인 = 로봇 라인업 · 함께 쓰는 장비): 로봇 투입 공사 막대는 이름 한 줄.
+   사진이 사라지지 않게 svcLean · svcProof · casesOpen 이 모두 켜져 있을 때만 듣는다. 접는 칸은 새로 만들지 않는다 */
+const oneHomeOn = () => !!(CFG.look && CFG.look.oneHome && CFG.look.svcLean && CFG.look.svcProof && CFG.look.casesOpen);
+const ONE_MOVE = { S01: ['R24'], S02: ['R07'], S04: ['M10'], S03: ['M05'] };   // 적용 사례에만 있던 작은 사진 → 분야 상세 작은 사진 줄
 const clientsCheck = () => {   // 합이 맞지 않으면 만들지 않는다
   const k = CFG.clients, sum = (a) => a.reduce((t, r) => t + r[1], 0);
   if (sum(k.list) !== k.total) throw new Error(`clients.list 합(${sum(k.list)})이 total(${k.total})과 다릅니다`);
@@ -3369,7 +3376,7 @@ SERVICES.forEach((s, idx) => {
         : steps.map(([t, d, pl], k) => `<li${pl === 'in' ? ' class="is-robot"' : ''}><em>${String(k + 1).padStart(2, '0')}</em><b>${esc(t)}${pl === 'in' ? '<i>로봇</i>' : ''}</b><span>${esc(d)}</span></li>`).join('');
       const scene = flowScene(s.id);
       const dewHtml = v.dew ? `<div class="s6-eff"><b>탈수 효과</b>${PROCESS.dewaterEffect.map((x) => `<span>${svc15Ic('check', 16)}${esc(x)}</span>`).join('')}</div>` : '';
-      const leftIds = (ex ? ex[2] : []).concat(...steps.map((st) => st[3].slice(1)));
+      const leftIds = (ex ? ex[2] : []).concat(...steps.map((st) => st[3].slice(1))).concat(oneHomeOn() ? (ONE_MOVE[s.id] || []) : []);   // 12차: 적용 사례에서 옮겨 온 사진
       const proofHtml = !proof ? '' : (scene ? `\n    <div class="s6p-scene">${scene}${dewHtml}</div>` : dewHtml)
         + (leftIds.length ? `\n    <div class="s6p-more">${ex ? `<h3>${esc(ex[0])}</h3><p>${esc(ex[1])}</p>` : ''}<div class="s6p-strip">${leftIds.map((id) => `<figure>${photo(P(id), '(max-width:760px) 46vw, 300px')}<figcaption>${esc(P(id).cap || P(id).alt)}</figcaption></figure>`).join('')}</div>${ex ? `<p class="us-src">${esc(ex[3])}</p>` : ''}</div>` : '');
       const more = (id, t, sub, body) => `<details class="s6l-d" id="${id}"><summary><b>${t}</b><span>${sub}</span></summary><div class="s6l-d__in">${body}</div></details>`;
@@ -3982,29 +3989,32 @@ pages['cases.html'] = () => {
     .map((r, k) => [r, k]).sort((a, b) => recKey(b[0][0]) - recKey(a[0][0]) || a[1] - b[1]).map((z) => z[0]);
   const openBlock = (x, i) => {
     const p = P(x.photo), all = recs(x), top = all.slice(0, 3), rest = all.slice(3);
-    return `  <article class="cso" id="${x.id}" aria-labelledby="${x.id}-h">
+    const one = oneHomeOn();   // 시안D 12차: 사진 작게 · 작은 사진 두 장 빼기(넉 장은 분야 상세로 옮김) · 문의 · 업무 보기는 기록 바로 아래 오른쪽
+    const act = `<div class="cso__act"><a class="tlink" href="contact.html?service=${x.svc}">${esc(x.name)} ${esc(c.ask)} ${arrow(14)}</a><a class="tlink" href="${svc(x.svc).file}">${esc(svc(x.svc).title)} 업무 보기 ${arrow(14)}</a></div>`;
+    const foot = one ? '' : `    <div class="wrap cso__foot">
+      ${(x.more || []).length ? `<div class="cso__mph">${x.more.map((id) => { const q = P(id); return `<figure>${photo(q, '(max-width:760px) 44vw, 200px')}<figcaption>${esc(q.cap || q.alt)}</figcaption></figure>`; }).join('')}</div>` : ''}
+      ${act}
+    </div>
+`;
+    return `  <article class="cso${one ? ' cso--one' : ''}" id="${x.id}" aria-labelledby="${x.id}-h">
     <div class="wrap cso__g">
-      <figure class="cso__ph">${photo(p, '(max-width:760px) 100vw, 40vw', i === 0)}<figcaption>${esc(p.cap || p.alt)}</figcaption></figure>
+      <figure class="cso__ph">${photo(p, one ? '(max-width:760px) 100vw, 260px' : '(max-width:760px) 100vw, 40vw', i === 0)}<figcaption>${esc(p.cap || p.alt)}</figcaption></figure>
       <div class="cso__tx">
         <p class="cso__k"><b>${String(i + 1).padStart(2, '0')}</b> / ${N}</p>
         <h2 id="${x.id}-h">${esc(x.name)}</h2>
         <p class="cso__n"><b>${esc(x.main.n)}<small>${esc(x.main.u)}</small></b><span>${esc(x.main.l)}</span></p>
         <ul class="csd__rows cso__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(top, false)}</ul>
-        ${rest.length ? `<details class="cso__more"><summary>${rest.length}건 더 보기</summary><ul class="csd__rows cso__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(rest, false)}</ul></details>` : ''}
+        ${one ? act : ''}${rest.length ? `<details class="cso__more"><summary>${rest.length}건 더 보기</summary><ul class="csd__rows cso__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(rest, false)}</ul></details>` : ''}
       </div>
     </div>
-    <div class="wrap cso__foot">
-      ${(x.more || []).length ? `<div class="cso__mph">${x.more.map((id) => { const q = P(id); return `<figure>${photo(q, '(max-width:760px) 44vw, 200px')}<figcaption>${esc(q.cap || q.alt)}</figcaption></figure>`; }).join('')}</div>` : ''}
-      <div class="cso__act"><a class="tlink" href="contact.html?service=${x.svc}">${esc(x.name)} ${esc(c.ask)} ${arrow(14)}</a><a class="tlink" href="${svc(x.svc).file}">${esc(svc(x.svc).title)} 업무 보기 ${arrow(14)}</a></div>
-    </div>
-  </article>`;
+${foot}  </article>`;
   };
   return head({
     file: 'cases.html', page: 'cases',
     title: `${c.title} | ${C.brand}`,
     desc: c.desc
   }) + header('cases', null, 'cases.html') + `
-<main id="main" class="cs9-page${open ? ' cso-page' : ''}">
+<main id="main" class="cs9-page${open ? ' cso-page' : ''}${oneHomeOn() ? ' cs1' : ''}">
   <section class="cs9-head" aria-labelledby="cs9-h"><div class="wrap">
     <nav class="cs9-head__crumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">›</span><span aria-current="page">${esc(c.title)}</span></nav>
     <h1 id="cs9-h"><small>${esc(c.title)}</small>${c.h1 || esc(c.title)}</h1>
@@ -4249,7 +4259,7 @@ ${UNM14.map((b) => `          <li><a href="#${b.id}"><span class="um-cmpm__h">${
 
   <div class="um-view" id="v-robots" data-view="robots">
 ${rlLineup()}
-${clientsOn() ? `    <div class="wrap"><section class="clu" aria-labelledby="clu-h"><h2 id="clu-h">${esc(CFG.clients.copy.robotTitle)} ${CFG.clients.robotTotal}건 · ${esc(CFG.clients.robotPeriod)}</h2>${clBars(CFG.clients.robotSum)}<a class="clu__go" href="cases.html">${esc(CFG.clients.copy.robotGo)} ${arrow(14)}</a></section></div>   <!-- 시안D 11차: 로봇을 투입한 공사의 발주처(글자만) -->\n` : ''}
+${clientsOn() ? `    <div class="wrap"><section class="clu${oneHomeOn() ? ' clu--one' : ''}" aria-labelledby="clu-h"><h2 id="clu-h">${esc(CFG.clients.copy.robotTitle)} ${CFG.clients.robotTotal}건 · ${esc(CFG.clients.robotPeriod)}</h2>${oneHomeOn() ? `<p class="clu__l"><span>${CFG.clients.robotSum.map((r) => esc(r[0])).join(' · ')}</span><a class="clu__go" href="cases.html">${esc(CFG.clients.copy.robotGo)} ${arrow(14)}</a></p>` : `${clBars(CFG.clients.robotSum)}<a class="clu__go" href="cases.html">${esc(CFG.clients.copy.robotGo)} ${arrow(14)}</a>`}</section></div>   <!-- 시안D 11차: 로봇을 투입한 공사의 발주처(글자만) -->\n` : ''}
     <div class="wrap"><a class="um-next" href="#method"><span><small>다음</small><b>작업 방식</b><em>개발 배경 · 작업 절차 · 적용 시 고려사항</em></span>${arrow(28)}</a></div>
   </div>
 
@@ -4671,13 +4681,21 @@ pages['company.html'] = () => {
       <ol class="c7-hx__track c7-rail__track" tabindex="0" aria-label="연혁 — 옆으로 넘겨 보세요">${hist}</ol><div class="c7-rail__prog" aria-hidden="true"><i></i></div></div>
     <p class="us-src">회사소개서(2024) 6쪽 연혁</p>
   </div></section>
-` + split('overview', '하는 일', 'r', fig(K.photos.overview), `${kick('하는 일')}<h2 class="c7-h2">산업설비와 환경시설을 다루는<br>다섯 가지 업무</h2>
+` + (oneHomeOn()   /* 시안D 12차: '하는 일' 다섯 줄 · 큰 사진 · 수행 실적 상자는 주인 쪽(사업분야 · 적용 사례)으로 가는 한 줄로, 회사 자료만 남긴다 */
+    ? `  <section class="c7-sec c7-sec--full c7-sec--soft c7-one" id="overview" aria-label="회사 자료"><div class="wrap">
+    <p class="c7-one__l">하는 일은 <a href="services.html">사업분야 다섯 가지 ${arrow(14)}</a> · 수행 실적은 <a href="cases.html">적용 사례 ${arrow(14)}</a>에서 보실 수 있습니다.</p>
+    <h2 class="c7-h3">회사 자료</h2>
+    <ul class="c7-doc"><li><a href="${DOC_PROFILE}" target="_blank" rel="noopener"><span><b>회사소개서 (2024)</b><small>PDF · 24쪽 · 9.5MB</small></span><em>내려받기 ↓</em></a></li><li><a href="${DOC_TECH}" target="_blank" rel="noopener"><span><b>기술소개서 (2025)</b><small>PDF · 54쪽 · 9.1MB</small></span><em>내려받기 ↓</em></a></li></ul>
+    <p class="us-src">홈페이지 공개용으로 일부 쪽을 뺀 파일입니다.</p>
+  </div></section>
+`
+    : split('overview', '하는 일', 'r', fig(K.photos.overview), `${kick('하는 일')}<h2 class="c7-h2">산업설비와 환경시설을 다루는<br>다섯 가지 업무</h2>
       <p class="c7-lead">설비 유지보수, 촉매·충진물 작업, 준설과 시설 조사·보수를 해 왔습니다. 분야마다 작업 방식과 장비를 소개합니다.</p>
       <ul class="c7-sv">${svl}</ul>
       <a class="c7-rec" href="cases.html"><span><small>수행 실적</small><b>2020~2023년 ${PROJECT_SUMMARY.n}${PROJECT_SUMMARY.unit}</b></span><em>적용 사례 보기 ${arrow(14)}</em></a>
       <h3 class="c7-h3">회사 자료</h3>
       <ul class="c7-doc"><li><a href="${DOC_PROFILE}" target="_blank" rel="noopener"><span><b>회사소개서 (2024)</b><small>PDF · 24쪽 · 9.5MB</small></span><em>내려받기 ↓</em></a></li><li><a href="${DOC_TECH}" target="_blank" rel="noopener"><span><b>기술소개서 (2025)</b><small>PDF · 54쪽 · 9.1MB</small></span><em>내려받기 ↓</em></a></li></ul>
-      <p class="us-src">홈페이지 공개용으로 일부 쪽을 뺀 파일입니다.</p>`, true) + `
+      <p class="us-src">홈페이지 공개용으로 일부 쪽을 뺀 파일입니다.</p>`, true)) + `
   <div class="wrap"><a class="um-next c7-next" href="#v-cred"><span><small>다음</small><b>인증 · 특허</b><em>인증서 ${K.certs.length}가지 · 등록 특허 ${K.patents.length}건 · 면허 · 허가 · 수상</em></span>${arrow(28)}</a></div>
   </div>
   <div class="c7-view" id="v-cred" data-view="cred">
