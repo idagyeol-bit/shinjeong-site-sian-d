@@ -1075,6 +1075,7 @@ const NEWS_ICON = {
 /* 대표 기사 — 로봇 개발 인터뷰(공식 홈페이지 sjdevel.com '뉴스'에도 걸린 기사, 남해안신문 '사람들' 2023.02.23).
    39차: 요약은 모두 기사 내용이며 두 소개서 밖의 사실이 섞여 있으므로 화면에 '기사 내용 요약'으로 묶어 보인다. 대표자 이름 · 기사 사진은 쓰지 않는다(지면 그림은 코드로 그린 본뜬 그림). */
 const NEWS_FEATURE = {
+  id: 'talk2023',   // 시안D 15차: 기사 id
   d: '2023.02.23', outlet: '남해안신문', section: '사람들', url: 'https://www.nhanews.com/news/articleView.html?idxno=79002',
   title: '화학공장 설비 크리닝 외길 30년, 지역대표 강소기업으로 성장',
   titleHtml: '화학공장 설비 크리닝 <em>외길 30년</em>,<br>지역대표 <em>강소기업</em>으로 성장',
@@ -1089,34 +1090,35 @@ const NEWS_FEATURE = {
     ['다음 목표는요?', '밀폐공간에서 자유롭게 움직이는 AI · 방폭 구조 로봇, 그리고 단순 반복 작업을 맡을 로봇을 개발하고 있습니다.']
   ]
 };
-/* 보도 기사 — 새것부터. head = 기사 원문 제목(첫 번째 언론사 기준, 그대로), title = 무슨 일인지 우리 말, sub = 한 줄 요약 (key 는 41차부터 화면에 쓰지 않음) */
+/* 보도 기사 — 새것부터. head = 기사 원문 제목(첫 번째 언론사 기준, 그대로), title = 무슨 일인지 우리 말, sub = 한 줄 요약 (key 는 41차부터 화면에 쓰지 않음)
+   시안D 15차: id = 기사 id(설정 pages.news.top 이 가리킨다) · pic = '먼저 볼 소식'에 크게 나올 때 옆에 두는 신정개발 사진(기사 사진이 아님 — P03 반응기 안에 투입된 흡입 로봇) */
 const NEWS2 = [
-  { d: '2026.10', kind: 'share', icon: 'heart', title: '장애인 거주시설 생활방에 온풍기 지원', key: '생활방 3곳', sub: '거주시설 환경개선을 위해 생활방 세 곳에 온풍기를 설치할 지원금을 전달했습니다.',
+  { id: 'heater2026', d: '2026.10', kind: 'share', icon: 'heart', title: '장애인 거주시설 생활방에 온풍기 지원', key: '생활방 3곳', sub: '거주시설 환경개선을 위해 생활방 세 곳에 온풍기를 설치할 지원금을 전달했습니다.',
     head: '여수출입국·외국인사무소 사회통합위, 동백원서 ‘정’ 나눠',
     press: [['남해안신문', 'https://www.nhanews.com/news/articleView.html?idxno=93862', '2026.10.29'], ['뉴스탑전남', 'https://www.dbltv.com/news/articleView.html?idxno=44985', '2026.11.02']] },
   // 2026.08 스타기업: 기사에 업종이 없어 같은 (주)신정개발인지 삼촌 확인 전 — 아니면 이 줄을 지운다
-  { d: '2026.08', kind: 'pick', icon: 'star', title: "여수시 '2026년 스타기업' 선정", key: '올해 3개사 중 하나', sub: '기술 수준 · 성장 여력 · 재무 안정성 검토를 거쳐 지정서와 현판을 받았습니다.',
+  { id: 'star2026', d: '2026.08', kind: 'pick', icon: 'star', title: "여수시 '2026년 스타기업' 선정", key: '올해 3개사 중 하나', sub: '기술 수준 · 성장 여력 · 재무 안정성 검토를 거쳐 지정서와 현판을 받았습니다.',
     head: '지역경제 이끌 ‘여수시 스타기업’ 3개사 선정',
     press: [['헤럴드경제', 'https://biz.heraldcorp.com/article/10844144', '2026.08.18'], ['NSP통신', 'https://www.nspna.com/country/?mode=view&newsid=824529', '2026.08.18'], ['일간투데이', 'https://www.dtoday.co.kr/news/articleView.html?idxno=786612', '2026.08.18']] },
-  { d: '2024.12', kind: 'share', icon: 'heart', title: '장애인 거주시설 입주자의 첫 제주도 여행 지원', sub: '동백원 입주자들의 2박 3일 제주도 여행 경비를 지원했습니다.',
+  { id: 'jeju2024', d: '2024.12', kind: 'share', icon: 'heart', title: '장애인 거주시설 입주자의 첫 제주도 여행 지원', sub: '동백원 입주자들의 2박 3일 제주도 여행 경비를 지원했습니다.',
     head: '동백원 중증장애인, 생애 첫 제주도 여행으로 특별한 추억 쌓아',
     press: [['여수넷통뉴스', 'https://www.netongs.com/news/articleView.html?idxno=323016', '2024.12.18']] },
-  { d: '2024.12', kind: 'pick', icon: 'award', title: "전라남도 '2024년 일자리 우수기업' 선정", key: '여수 5개 기업 중 하나', sub: '전라남도 일자리 우수기업 인증패를 받았습니다.',
+  { id: 'job2024', d: '2024.12', kind: 'pick', icon: 'award', title: "전라남도 '2024년 일자리 우수기업' 선정", key: '여수 5개 기업 중 하나', sub: '전라남도 일자리 우수기업 인증패를 받았습니다.',
     head: '여수에 뿌리내린 5개 기업, ‘일자리 우수기업’ 선정',
     press: [['남해안신문', 'https://www.nhanews.com/news/articleView.html?idxno=90641', '2024.12.16'], ['프레시안', 'https://www.pressian.com/pages/articles/2024121410222364602', '2024.12.14']] },
-  { d: '2024.09', kind: 'share', icon: 'bus', title: '장애인 거주시설에 이동용 미니버스 지원', key: '이동용 미니버스', sub: "지역 기업과 함께 후원해, 공동모금회 '기획 버스 지원사업'으로 미니버스를 전달했습니다.",
+  { id: 'bus2024', d: '2024.09', kind: 'share', icon: 'bus', title: '장애인 거주시설에 이동용 미니버스 지원', key: '이동용 미니버스', sub: "지역 기업과 함께 후원해, 공동모금회 '기획 버스 지원사업'으로 미니버스를 전달했습니다.",
     head: '여수 동백원, 장애인 이동 도울 ‘미니버스’ 선물받아',
     press: [['남해안신문', 'https://www.nhanews.com/news/articleView.html?idxno=90188', '2024.09.24']] },
-  { d: '2023.02', kind: 'share', icon: 'bus', title: '복지관에 승합차 기증', key: '승합차 기증', sub: '거동이 불편한 이용자가 복지관을 오갈 수 있도록 승합차를 기증했습니다.',
+  { id: 'van2023', d: '2023.02', kind: 'share', icon: 'bus', title: '복지관에 승합차 기증', key: '승합차 기증', sub: '거동이 불편한 이용자가 복지관을 오갈 수 있도록 승합차를 기증했습니다.',
     head: '우리 이웃들을 하나로 잇는 발이 되어 줄께요',   // 원문 제목은 큰따옴표로 감싼 문장 — 카드가 따옴표를 달아 준다
     press: [['남해안신문', 'https://www.nhanews.com/news/articleView.html?idxno=78930', '2023.02.10']] },
-  { d: '2022.07', kind: 'share', icon: 'heart', title: "경로당에 '사랑의 누룽지' 후원", sub: '초복을 맞아 여서동 경로당 어르신들께 180만 원 상당의 누룽지를 전했습니다.',
+  { id: 'nurungji2022', d: '2022.07', kind: 'share', icon: 'heart', title: "경로당에 '사랑의 누룽지' 후원", sub: '초복을 맞아 여서동 경로당 어르신들께 180만 원 상당의 누룽지를 전했습니다.',
     head: '㈜신정개발, 여수시 여서동 경로당에 ‘사랑의 누룽지’ 후원', headLabel: '소식 제목',   // 언론사가 아니라 여수시청이 낸 소식 — '기사' 대신 '소식'
     press: [['여수시청 소식', 'http://news.yeosu.go.kr/news/articleView.html?idxno=30651', '2022.07.15', '']] },
-  { d: '2021.09', kind: 'tech', icon: 'cam', title: '발주처와 함께 촉매 교체 작업에 로봇 투입', sub: 'GS칼텍스의 개방형 혁신 사례로 실렸습니다. 질소 분위기에서 하는 촉매 교체 작업을 신정개발과 함께 로봇으로 바꿨고, 모의 테스트를 거쳐 실제 현장 투입에 성공했다고 전합니다.',
+  { id: 'seoul2021', pic: 'P03', d: '2021.09', kind: 'tech', icon: 'cam', title: '발주처와 함께 촉매 교체 작업에 로봇 투입', sub: 'GS칼텍스의 개방형 혁신 사례로 실렸습니다. 질소 분위기에서 하는 촉매 교체 작업을 신정개발과 함께 로봇으로 바꿨고, 모의 테스트를 거쳐 실제 현장 투입에 성공했다고 전합니다.',
     head: '“시도해보지 않은 방식 수용”… 개방형 혁신에 푹 빠진 허세홍',   // 기사 원래 제목 그대로(제목 안의 이름만 그대로 둔다)
     press: [['서울신문', 'https://www.seoul.co.kr/news/economy/industry/2021/09/15/20210915023019', '2021.09.15']] },
-  { d: '2017.08', kind: 'tech', icon: 'cam', title: '지하 매설물 탐사 장비와 무인 준설 로봇 소개', sub: '지하 매설물을 찾는 지중 레이더(GPR)와, 관 · 탱크 · 저수조 안을 원격으로 준설하는 유압식 무인 로봇을 소개한 기사입니다. 작업 상황은 CCTV로 실시간 확인한다고 전합니다.',
+  { id: 'etnews2017', d: '2017.08', kind: 'tech', icon: 'cam', title: '지하 매설물 탐사 장비와 무인 준설 로봇 소개', sub: '지하 매설물을 찾는 지중 레이더(GPR)와, 관 · 탱크 · 저수조 안을 원격으로 준설하는 유압식 무인 로봇을 소개한 기사입니다. 작업 상황은 CCTV로 실시간 확인한다고 전합니다.',
     head: '신정개발, 지하 매설물 탐사·유해물질 제거 로봇 개발',
     press: [['전자신문', 'https://www.etnews.com/20170828000146', '2017.08.28']] }
 ];
@@ -3892,6 +3894,99 @@ pages['news.html'] = () => {
   const kinds = ['all', 'talk', 'tech', 'pick', 'share'];   // 14차: 기술 · 현장
   const cnt = (k) => k === 'all' ? NEWS2.length + 1 : k === 'talk' ? 1 : NEWS2.filter((n) => n.kind === k).length;
   const [fy, fm] = F.d.split('.');
+  const fsub = `신정개발이 위험한 설비 크리닝 작업을 줄이려고 무인 로봇을 직접 개발하게 된 이야기를 담은 인터뷰입니다. 인터뷰에서 밝힌 회사의 사명은 “${F.quote}”입니다.`;   // 인터뷰 요약(두 구성이 같이 쓴다)
+  const featMore = `<details class="nr__more"><summary>기사 내용 요약 보기</summary>
+            <div class="nr__sum">
+              <ul class="nr__facts">${F.facts.map(([n, u, t]) => `<li><b>${esc(n)}${esc(u)}</b> ${esc(t)}</li>`).join('')}</ul>
+              <dl class="nr__qa">${F.qa.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
+              <p class="nr__note">기사에 실린 이야기를 짧게 옮겼습니다.</p>
+            </div>
+          </details>`;   // 인터뷰의 '기사 내용 요약 보기'(접는 칸은 이것 하나)
+  /* ===== 시안D 15차 (2026-12-01 이다결 님 지시 '소식 쪽 구성 바꾸기'): 설정 look.newsTop 이 true 면 =====
+     머리글(작은 머리말 · 큰 제목 한 줄 · '보도한 곳' 줄) → 먼저 볼 소식(lead 한 건 크게 + side 두 건) → 회사와 일 → 지역과 함께.
+     기사 10건의 날짜 · 언론사 · 우리 제목 · 요약 · 주소는 자료(NEWS_FEATURE · NEWS2) 그대로 — 새 문장 없음(묶음 이름 · 머리말은 설정 pages.news.top).
+     요약 '한 문장'은 요약의 첫 문장을 그대로 자른 것. 기사 원래 제목(「 」)은 화면에 보이지 않고 링크 설명(aria-label)에 넣는다.
+     '보도한 곳'의 이름 · 연도 범위 · 건수는 자료에서 센다(언론사가 아닌 출처 = press 넷째 칸이 '' 인 것은 뺀다). 언론사 로고 그림 · 자랑하는 말은 쓰지 않는다.
+     분류 단추 줄과 js/news.js 는 이 구성에서 쓰지 않는다. 접는 칸은 인터뷰의 '기사 내용 요약 보기'(featMore)만 그대로 */
+  if (CFG.look && CFG.look.newsTop && c.top) {
+    const T = c.top;
+    const all = [{ id: F.id, kind: 'talk', title: F.title, sub: fsub, head: '', press: [[F.outlet, F.url, F.d]], pic: F.pic, feature: true }].concat(NEWS2);
+    const byId = {};
+    all.forEach((x) => { if (!x.id || byId[x.id]) throw new Error('소식: 기사 id 가 없거나 겹칩니다 — ' + (x.id || x.title)); byId[x.id] = x; });
+    const grpOf = {};
+    Object.keys(T.groups).forEach((g) => T.groups[g].forEach((id) => { if (!byId[id] || grpOf[id]) throw new Error('소식: 묶음(groups)에 모르는 id 이거나 두 번 든 id — ' + id); grpOf[id] = g; }));
+    all.forEach((x) => { if (!grpOf[x.id]) throw new Error('소식: 묶음이 없는 기사 — ' + x.id); });
+    const topIds = [T.lead].concat(T.side);
+    topIds.forEach((id, i) => { if (!byId[id] || topIds.indexOf(id) !== i) throw new Error('소식: top.lead · side 의 id 를 확인하세요 — ' + id); });
+    const word = (p) => (p[3] === undefined ? ' 기사' : p[3]);
+    const one = (t) => t.split(/(?<=[다요]\.)\s+/)[0];
+    const day = (x) => x.press[0][2];
+    const names = [];
+    all.forEach((x) => x.press.forEach((p) => { if (p[3] !== '' && names.indexOf(p[0]) < 0) names.push(p[0]); }));
+    const rank = (o) => { const k = T.outlets.indexOf(o); return k < 0 ? 999 : k; };
+    names.sort((a, b) => rank(a) - rank(b));
+    const years = [];
+    all.forEach((x) => x.press.forEach((p) => years.push(+p[2].slice(0, 4))));
+    const label = (x, i, withTitle) => `${withTitle ? esc(x.title) + ' — ' : ''}${esc(x.press[i][0])}${esc(word(x.press[i]))}${i === 0 && x.head ? ` 「${esc(x.head)}」` : ''} (새 창)`;
+    const link = (x, i, inner, cls, withTitle) => `<a${cls ? ` class="${cls}"` : ''} href="${x.press[i][1]}" target="_blank" rel="noopener" aria-label="${label(x, i, withTitle)}">${inner}</a>`;
+    const src = (x) => `<p class="nt__src"><b>${x.press.length > 1 ? x.press.map((p, i) => link(x, i, esc(p[0]))).join('<i aria-hidden="true"> · </i>') : esc(x.press[0][0])}</b><span>${esc(day(x))} · ${esc(NEWS_KIND[x.kind])}</span></p>`;   // 출처가 여러 곳이면 모두 적고 각각 제 주소로(이다결 님 결정 — '외 N곳'으로 줄이지 않는다: 주소가 쪽에서 빠지지 않게)
+    const lead = byId[T.lead];
+    const leadHtml = `<article class="nt__lead${lead.pic ? '' : ' nt__lead--np'}">
+          <div class="nt__lb">
+            ${src(lead)}
+            <h3 class="nt__t">${link(lead, 0, esc(lead.title), '', true)}</h3>
+            <p class="nt__s">${esc(lead.sub)}</p>
+            ${link(lead, 0, `${esc(lead.press[0][0])}${esc(word(lead.press[0]))} 보기 ${upArrow(14)}`, 'nt__go')}${lead.feature ? `
+            ${featMore}` : ''}
+          </div>${lead.pic ? `
+          <figure class="nt__pic">${photo(P(lead.pic), '(max-width:760px) 92vw, 250px')}<figcaption>신정개발 사진 · 기사 사진이 아닙니다</figcaption></figure>` : ''}
+        </article>`;
+    const sideHtml = T.side.map((id) => { const x = byId[id]; return `<article class="nt__it">
+            ${src(x)}
+            <h3 class="nt__t2">${link(x, 0, esc(x.title), '', true)}</h3>
+            <p class="nt__s2">${esc(one(x.sub))}</p>${x.feature ? `
+            ${featMore}` : ''}
+          </article>`; }).join('\n          ');
+    const row = (x) => `        <li class="nl"><p class="nl__d"><time datetime="${day(x).replace(/\./g, '-')}">${esc(day(x))}</time></p>
+          <div class="nl__b"><h3 class="nl__t">${esc(x.title)}</h3><p class="nl__s">${esc(one(x.sub))}</p></div>
+          <p class="nl__o">${x.press.map((p, i) => link(x, i, esc(p[0]))).join('<i aria-hidden="true"> · </i>')}${upArrow(12)}</p>
+        </li>`;
+    const group = (g) => {
+      const list = all.filter((x) => grpOf[x.id] === g && topIds.indexOf(x.id) < 0).sort((a, b) => (day(a) < day(b) ? 1 : day(a) > day(b) ? -1 : 0));
+      return list.length ? `  <section class="section nx" aria-labelledby="nx-${g}"><div class="wrap">
+      <div class="nx-h"><h2 id="nx-${g}">${esc(T.names[g])}</h2><p>${list.length}건</p></div>
+      <ol class="nl-list">
+${list.map(row).join('\n')}
+      </ol>
+  </div></section>
+` : '';
+    };
+    return head({
+      file: 'news.html', page: 'news',
+      title: `소식 | ${C.brand}`,
+      desc: '언론에 실린 신정개발 이야기 — 로봇 개발 인터뷰, 기업 선정, 지역 나눔 기사를 모았습니다.'
+    }) + header('news', null, 'news.html') + `
+<main id="main" class="nw4 nw5">
+  <section class="phero nw5-head" aria-labelledby="nw5-h">
+    <div class="wrap">
+      <nav class="s6-crumb phero__crumb" aria-label="현재 위치"><a href="index.html">홈</a><span aria-hidden="true">›</span><span aria-current="page">${esc(c.title)}</span></nav>
+      <h1 id="nw5-h"><small>${esc(c.title)}</small>${esc(T.h1)}</h1>
+      <div class="nw5-by"><p class="nw5-by__k"><b>${esc(T.by)}</b><small>${Math.min(...years)}~${Math.max(...years)}년 · ${all.length}건</small></p><ul class="nw5-by__l">${names.map((o) => `<li>${esc(o)}</li>`).join('')}</ul></div>
+    </div>
+  </section>
+  <section class="section nt" aria-labelledby="nt-h"><div class="wrap">
+      <div class="nx-h nx-h--top"><h2 id="nt-h">${esc(T.first.title)}</h2><p>${esc(T.first.note)}</p></div>
+      <div class="nt__g">
+        ${leadHtml}
+        <div class="nt__side">
+          ${sideHtml}
+        </div>
+      </div>
+  </div></section>
+${group('work')}${group('local')}  <div class="wrap"><p class="us-src nw4-src nw5-src">${esc(c.src)}</p></div>
+
+` + cta({ h2: CFG.common.cta.title, p: CFG.common.cta.text }) + MAIN_END + footer() + foot();
+  }
   return head({
     file: 'news.html', page: 'news',
     title: `소식 | ${C.brand}`,
@@ -3911,15 +4006,9 @@ pages['news.html'] = () => {
         <div class="nr__b">
           <p class="nr__k nr__k--talk">${esc(NEWS_KIND.talk)}</p>
           <h3 class="nr__t nr__t--pin"><a href="${F.url}" target="_blank" rel="noopener">${esc(F.title)}<span class="sr-only"> — ${esc(F.outlet)} 기사 (새 창)</span></a></h3>
-          <p class="nr__s">신정개발이 위험한 설비 크리닝 작업을 줄이려고 무인 로봇을 직접 개발하게 된 이야기를 담은 인터뷰입니다. 인터뷰에서 밝힌 회사의 사명은 “${esc(F.quote)}”입니다.</p>
+          <p class="nr__s">${esc(fsub)}</p>
           <p class="nr__o">${NEWS_OUT(F.outlet, F.url, F.d)}</p>
-          <details class="nr__more"><summary>기사 내용 요약 보기</summary>
-            <div class="nr__sum">
-              <ul class="nr__facts">${F.facts.map(([n, u, t]) => `<li><b>${esc(n)}${esc(u)}</b> ${esc(t)}</li>`).join('')}</ul>
-              <dl class="nr__qa">${F.qa.map(([q, a]) => `<div><dt>${esc(q)}</dt><dd>${esc(a)}</dd></div>`).join('')}</dl>
-              <p class="nr__note">기사에 실린 이야기를 짧게 옮겼습니다.</p>
-            </div>
-          </details>
+          ${featMore}
         </div>
         <figure class="nr__pic">${photo(P(F.pic), '(max-width:860px) 92vw, 320px')}<figcaption>신정개발 사진 · 기사 사진이 아닙니다</figcaption></figure>
       </article></li>
