@@ -904,7 +904,7 @@ function finderSection() {
 ${FINDER.rows.map((r) => { const s = svc(r.svc); const ph = P((SVC15[r.svc] && SVC15[r.svc].head) || WHAT_TILES.find((w) => w.svc === r.svc).photo);   /* 시안C 15차: 상세 맨 위 사진과 같게 */ return `        <a class="finder__row" href="${s.file}">
           <span class="finder__th">${photo(ph, '132px')}</span>
           <span class="finder__have"><b>${esc(r.have)}</b>${esc(r.situation)}</span>
-          <span class="finder__do">${esc(s.title)}<small>${esc(r.gear)}</small>${CFG.look && CFG.look.svcLean && FLOW.rec[r.svc] ? `<em class="finder__rec">${esc(FLOW.rec[r.svc])}</em>` : ''}</span>
+          <span class="finder__do">${esc(s.title)}<small>${esc(r.gear)}</small>${CFG.look && CFG.look.svcLean && FLOW.rec[r.svc] ? `<em class="finder__rec">${esc(recTxt(r.svc))}</em>` : ''}</span>
           <span class="finder__arrow" aria-hidden="true">${arrow(18)}</span>
         </a>`; }).join('\n')}
       </div>
@@ -2915,7 +2915,7 @@ HOME_SECTIONS.what5 = () => {
     const [pid, pos] = w.photos[sv.id];
     const p = P(pid);
     const o = CFG.home.copy.what5 || {};   // 시안C 27차: num false = 번호(01~05) 빼기 · rec true = 분야별 실적 한 줄(FLOW.rec)
-    return `        <li><a href="${sv.file}"><img src="assets/photos/${p.id}-${p.sizes[p.sizes.length - 1]}.jpg" srcset="${p.sizes.map((x) => `assets/photos/${p.id}-${x}.jpg ${x}w`).join(', ')}" sizes="(max-width:960px) 140vw, 540px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async" style="--pos: ${pos}"><span class="sv5__t">${o.num === false ? '' : `<em>${String(i + 1).padStart(2, '0')}</em>`}<b>${esc(sv.title)}</b><small>${esc(wc.where || '')}</small>${o.rec && FLOW.rec[sv.id] ? `<i class="sv5__rec">${esc(FLOW.rec[sv.id])}</i>` : ''}${arrow(18)}</span></a></li>`;
+    return `        <li><a href="${sv.file}"><img src="assets/photos/${p.id}-${p.sizes[p.sizes.length - 1]}.jpg" srcset="${p.sizes.map((x) => `assets/photos/${p.id}-${x}.jpg ${x}w`).join(', ')}" sizes="(max-width:960px) 140vw, 540px" width="${p.w}" height="${p.h}" alt="" loading="lazy" decoding="async" style="--pos: ${pos}"><span class="sv5__t">${o.num === false ? '' : `<em>${String(i + 1).padStart(2, '0')}</em>`}<b>${esc(sv.title)}</b><small>${esc(wc.where || '')}</small>${o.rec && FLOW.rec[sv.id] ? `<i class="sv5__rec">${esc(recTxt(sv.id))}</i>` : ''}${arrow(18)}</span></a></li>`;
   }).join('\n');
   return `  <!-- ===== 무슨 일을 하나: 사업 다섯 (시안C 24차) ===== -->
   <section class="sv5" id="what" aria-labelledby="sv5-h">
@@ -2955,6 +2955,23 @@ const FLOW = {
   },
   field: [['K01', '탱크 내부'], ['P03', '반응기 내부'], ['R26', '제어 차량 원격 조정'], ['P01', '작업자 최종 세척']]   // 메인 '실제 현장' 사진 넷 — 굵은 이름 아래 설명은 사진 목록의 alt(사진에 보이는 것만)
 };
+/* ===== 시안D 11차 (2026-12-01 이다결 님 지시 '주요 발주처 이름 넣기'): 설정 look.clients 가 true 면 설정 clients 묶음의 이름을 글자로만 보인다(로고 · 꾸밈말 · 설비 번호 없음) =====
+   자리 넷: 메인 첫 화면 '주요 발주처' 줄(heroFlow) · 적용 사례(발주처별 실적 막대 · 4년 연속 연간 단가계약 · 로봇 투입 기록의 발주처 칸) · 분야 상세 요약 두 쪽(recTxt) · 무인 솔루션(로봇 투입 공사 막대).
+   이름 · 건수는 이다결 님이 준 것 그대로(지명원 2026 42~44쪽 · 기술소개서 2026 27쪽) — 설정에 없는 이름을 짐작해서 붙이지 않는다. 절대 규칙 1 의 '발주처 실명' 은 이 결정으로 이 자리들에만 풀린다.
+   ※ 발주처 이름 공개는 사장님 확인 전 — 확인 전에는 올리지 않는다. 영문판(en/)에는 넣지 않는다 */
+const clientsOn = () => !!(CFG.look && CFG.look.clients && CFG.clients);
+const recTxt = (id) => (clientsOn() && CFG.clients.rec && CFG.clients.rec[id]) || FLOW.rec[id];   // '수행 실적' 한 줄 — 켜면 설비 클리닝 · 준설 두 분야만 발주처 이름이 붙은 표기
+const clientOf = (date, name) => {   // 로봇 투입 기록 한 줄의 발주처 — 날짜가 같은 줄만(같은 날짜가 둘이면 작업 이름에 든 글자로 가른다). 없으면 ''
+  if (!clientsOn()) return '';
+  const hit = (CFG.clients.robot || []).filter((r) => r[0] === date && (!r[2] || name.indexOf(r[2]) >= 0));
+  return hit.length === 1 ? hit[0][1] : '';
+};
+const clBars = (rows) => { const max = Math.max(...rows.map((r) => r[1])); return `<ul class="clb">${rows.map(([n, c]) => `<li><b>${esc(n)}</b><span class="clb__bar" aria-hidden="true"><i style="width:${(c / max * 100).toFixed(1)}%"></i></span><em>${c}<small>건</small></em></li>`).join('')}</ul>`; };
+const clientsCheck = () => {   // 합이 맞지 않으면 만들지 않는다
+  const k = CFG.clients, sum = (a) => a.reduce((t, r) => t + r[1], 0);
+  if (sum(k.list) !== k.total) throw new Error(`clients.list 합(${sum(k.list)})이 total(${k.total})과 다릅니다`);
+  if (sum(k.robotSum) !== k.robotTotal || k.robot.length !== k.robotTotal) throw new Error(`clients.robotSum 합(${sum(k.robotSum)}) · robot 줄 수(${k.robot.length})가 robotTotal(${k.robotTotal})과 다릅니다`);
+};
 function heroFlow() {
   const f = CFG.hero.flow;
   const vars = { founded: C.founded, lab: FLOW.lab, gensN: PROCESS.generations.length, patentsN: COMPANY17.patents.length };
@@ -2980,9 +2997,12 @@ function heroFlow() {
   /* 3차 (2026-11-30 이다결 님 요청 '더 밝게 · 한 곳만 보이게'): 밝은 바탕에 큰 숫자 + 한 줄만. 무엇을 하는 회사인지(title)는 화면 낭독기 · 검색용 제목으로 남기고, 표어 · 안전선언문 연결은 이 화면에서 뺀다(회사 소개 › 안전 · 보건에 그대로 있다)
      4차 (같은 날 'PPT 느낌 말고 홈페이지 느낌'): 가운데 정렬 → 왼쪽 정렬 · 숫자 더 크게, 쪽 표시 막대 → 누르는 숫자 단추 넷(누르면 그 숫자로, js/hero-flow.js 맨 아래), 오른쪽에 '현장 문의' 단추 */
   const btn = f.actions.find((x) => x.kind === 'btn');
-  const stage = `<div class="hy" id="hy"><h1 id="hxt" class="hy__h">${t(y.title)}</h1>
+  /* 시안D 11차: look.clients 가 켜지면 탭 줄 바로 아래에 '주요 발주처' 줄(글자만 · 줄 전체가 적용 사례로). 숫자 탭이 넘어가도 움직이지 않는다. 휴대폰은 앞의 homeMobile 곳 + '외 N곳' */
+  const K = clientsOn() ? CFG.clients : null;
+  const clRow = K ? `\n<a class="hy__cl" href="cases.html"><span class="hy__cl-k"><b>${esc(K.copy.homeTitle)}</b><small>${esc(K.period)}</small></span><span class="hy__cl-l">${K.home.map(([n, c], i) => `<span class="hy__cl-i${i >= K.homeMobile ? ' hy__cl-x' : ''}"><b>${esc(n)}</b><em>${c}건</em></span>`).join('')}${K.home.length > K.homeMobile ? `<span class="hy__cl-i hy__cl-m">외 ${K.home.length - K.homeMobile}곳</span>` : ''}</span></a>` : '';
+  const stage = `<div class="hy${K ? ' hy--cl' : ''}" id="hy"><h1 id="hxt" class="hy__h">${t(y.title)}</h1>
 <div class="hy__st" aria-hidden="true">${y.items.map((it, i) => `<div class="hy__i hy__i--${i + 1}${i ? '' : ' on'}"><b class="hy__n">${t(it[0])}${it[1] ? `<small>${t(it[1])}</small>` : ''}</b><span class="hy__p">${t(it[2])}</span></div>`).join('')}</div>
-<div class="hy__b"><div class="hy__tabs">${y.items.map((it, i) => `<button type="button" class="hy__tab${i ? '' : ' on'}" aria-pressed="${i ? 'false' : 'true'}"><b>${t(it[0])}${t(it[1])}</b><span>${t(it[4])}</span></button>`).join('')}</div>${btn ? `<a class="hy__cta" href="${esc(btn.href)}">${t(btn.label)} ${arrow(18)}</a>` : ''}</div><!-- 영문판(tools/build-en-lite.js)이 읽는 첫 화면 숫자 줄 — 화면에는 보이지 않는다: <ul class="meta">${f.meta.map(([n]) => `<li><b>${t(n)}</b></li>`).join('')}</ul> --></div>
+<div class="hy__b"><div class="hy__tabs">${y.items.map((it, i) => `<button type="button" class="hy__tab${i ? '' : ' on'}" aria-pressed="${i ? 'false' : 'true'}"><b>${t(it[0])}${t(it[1])}</b><span>${t(it[4])}</span></button>`).join('')}</div>${btn ? `<a class="hy__cta" href="${esc(btn.href)}">${t(btn.label)} ${arrow(18)}</a>` : ''}</div>${clRow}<!-- 영문판(tools/build-en-lite.js)이 읽는 첫 화면 숫자 줄 — 화면에는 보이지 않는다: <ul class="meta">${f.meta.map(([n]) => `<li><b>${t(n)}</b></li>`).join('')}</ul> --></div>
 `;
   return html.slice(0, a0) + stage + html.slice(z0);
 }
@@ -3313,7 +3333,7 @@ SERVICES.forEach((s, idx) => {
     const robots = v15.gear.filter((g) => g[0] === 'robot');
     const spec = [['주요 장비', s.equip.map(esc).join(' · ')]]
       .concat(s.worktime ? [['작업 시기', esc(s.worktime)]] : [])
-      .concat(FLOW.rec[s.id] ? [['수행 실적', `<a href="cases.html#${s.id.toLowerCase()}">${esc(FLOW.rec[s.id])}</a>`]] : [])   // 46차: 분야 첫 카드에서 바로 실적까지(적용 사례와 같은 숫자)
+      .concat(FLOW.rec[s.id] ? [['수행 실적', `<a href="cases.html#${s.id.toLowerCase()}">${esc(recTxt(s.id))}</a>`]] : [])   // 46차: 분야 첫 카드에서 바로 실적까지(적용 사례와 같은 숫자)
       .concat([['투입 로봇', robots.length ? robots.map((g) => `<a href="${g[4]}">${svc15Ic('bot', 15)}${esc(g[1])}</a>`).join(' · ') : '—']])
       .concat(s.id === 'S04' ? [['회수 뒤', '데칸타·필터프레스로 탈수해 처리량을 줄입니다']] : [])
       .concat([['문의 시', s.inquiryHint.map(esc).join(' · ')]]);
@@ -3336,7 +3356,7 @@ SERVICES.forEach((s, idx) => {
        글은 모두 이미 있는 것(s.body · s.targets · FLOW.rec · s.equip · s.worktime · v.howT · v.howS · 단계 제목과 설명)을 다시 쓴다. 새 문장 없음 */
     if (CFG.look && CFG.look.svcLean) {
       const sum = [['작업 범위', s.targets.map(esc).join(' · ')]]
-        .concat(FLOW.rec[s.id] ? [['수행 실적', `<a href="cases.html#${s.id.toLowerCase()}">${esc(FLOW.rec[s.id])}</a>`]] : [])
+        .concat(FLOW.rec[s.id] ? [['수행 실적', `<a href="cases.html#${s.id.toLowerCase()}">${esc(recTxt(s.id))}</a>`]] : [])
         .concat([['주요 장비', s.equip.map(esc).join(' · ')]])
         .concat(s.worktime ? [['작업 시기', esc(s.worktime)]] : []);
       /* 시안D 10차 (2026-12-01 이다결 님 지시 '일이 보이게'): 설정 look.svcProof 가 true 면 — 번호 목록 줄마다 그 단계 사진(펼친 칸 단계 카드에 쓰던 첫 사진 · alt 그대로),
@@ -3928,8 +3948,10 @@ ${CASES.map(block).join('\n')}
 pages['cases.html'] = () => {
   const c = CFG.pages.cases;
   const N = String(CASES.length).padStart(2, '0');
+  const cl = clientsOn();   // 시안D 11차: 로봇 투입 기록 줄에 발주처 칸(날짜 | 발주처 | 작업 이름 | 로봇 표시) — 설정 clients.robot 의 날짜와 맞는 줄만, 없으면 빈칸
+  if (cl) clientsCheck();
   const rowsHtml = (list, robotAll) => list.length
-    ? list.map((r) => `<li><time>${esc(r[0])}</time><span>${esc(r[1])}</span>${robotAll || r[2] ? '<span class="cs-tag">로봇</span>' : '<span></span>'}</li>`).join('')
+    ? list.map((r) => `<li><time>${esc(r[0])}</time>${cl ? `<span class="cs-cl">${robotAll || r[2] ? esc(clientOf(r[0], r[1])) : ''}</span>` : ''}<span>${esc(r[1])}</span>${robotAll || r[2] ? '<span class="cs-tag">로봇</span>' : '<span></span>'}</li>`).join('')
     : `<li><span class="cs-empty">${esc(c.noRobot)}</span></li>`;
   const block = (x, i) => {
     const p = P(x.photo);
@@ -3945,8 +3967,8 @@ pages['cases.html'] = () => {
       </div>
     </div>
     <div class="wrap csd__grid${x.robotRows.length ? '' : ' csd__grid--one'}">
-      ${x.robotRows.length ? `<div><h3>로봇 투입 기록 <em class="r">${x.robotRows.length}건</em></h3><ul class="csd__rows">${rowsHtml(x.robotRows, true)}</ul><button type="button" class="csd__more" hidden></button><p class="csd__src">${esc(CASE_SRC.robot)}</p></div>` : ''}
-      <div><h3>주요 수행 실적 <em class="n">2020~2023</em></h3><ul class="csd__rows">${rowsHtml(x.rows, false)}</ul><button type="button" class="csd__more" hidden></button><p class="csd__src">${esc(CASE_SRC.rows)}</p></div>
+      ${x.robotRows.length ? `<div><h3>로봇 투입 기록 <em class="r">${x.robotRows.length}건</em></h3><ul class="csd__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(x.robotRows, true)}</ul><button type="button" class="csd__more" hidden></button><p class="csd__src">${esc(CASE_SRC.robot)}</p></div>` : ''}
+      <div><h3>주요 수행 실적 <em class="n">2020~2023</em></h3><ul class="csd__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(x.rows, false)}</ul><button type="button" class="csd__more" hidden></button>${cl ? '' : `<p class="csd__src">${esc(CASE_SRC.rows)}</p>`}</div>
     </div>
   </article>`;
   };
@@ -3967,8 +3989,8 @@ pages['cases.html'] = () => {
         <p class="cso__k"><b>${String(i + 1).padStart(2, '0')}</b> / ${N}</p>
         <h2 id="${x.id}-h">${esc(x.name)}</h2>
         <p class="cso__n"><b>${esc(x.main.n)}<small>${esc(x.main.u)}</small></b><span>${esc(x.main.l)}</span></p>
-        <ul class="csd__rows cso__rows">${rowsHtml(top, false)}</ul>
-        ${rest.length ? `<details class="cso__more"><summary>${rest.length}건 더 보기</summary><ul class="csd__rows cso__rows">${rowsHtml(rest, false)}</ul></details>` : ''}
+        <ul class="csd__rows cso__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(top, false)}</ul>
+        ${rest.length ? `<details class="cso__more"><summary>${rest.length}건 더 보기</summary><ul class="csd__rows cso__rows${cl ? ' csd__rows--cl' : ''}">${rowsHtml(rest, false)}</ul></details>` : ''}
       </div>
     </div>
     <div class="wrap cso__foot">
@@ -3990,8 +4012,11 @@ pages['cases.html'] = () => {
     <!-- 53차: 머리의 큰 숫자 줄은 뺐다(메인 첫 화면 한 곳에만) -->
     <a class="cs9-head__all" href="projects.html">2020~2023 전체 수행 이력 보기 ${arrow(14)}</a>   <!-- 50차: 수행 이력 쪽으로 가는 길 -->
   </div></section>
-  <nav class="csd-nav cs9-nav" aria-label="분야"><div class="wrap"><div class="cs9-nav__l">${CASES.map((x) => `<a href="#${x.id}">${esc(x.name)}${x.robot ? '<i class="d" aria-label="로봇 투입 기록 있음"></i>' : ''}</a>`).join('')}</div><span class="cs9-nav__k" aria-hidden="true"><i class="d"></i>로봇 투입 기록 있음</span></div></nav>
-${open ? `  <div class="wrap"><p class="csd__src cso__src">${esc(CASE_SRC.rows)}</p></div>\n${CASES.map(openBlock).join('\n')}` : CASES.map(block).join('\n')}
+${cl ? `  <section class="clc" aria-label="${esc(CFG.clients.copy.listTitle)}"><div class="wrap clc__g">
+    <div class="clc__a"><h2>${esc(CFG.clients.copy.listTitle)}</h2>${clBars(CFG.clients.list)}<p class="clc__n">${esc(CFG.clients.period)} ${CFG.clients.total}건 · ${esc(CFG.clients.copy.listNote)}</p></div>
+    <div class="clc__b"><h2>${esc(CFG.clients.copy.unitTitle)}</h2><ul class="clc__u">${CFG.clients.unit.map(([n, a]) => `<li><b>${esc(n)}</b><span>${a.map((t) => `<i>${esc(t)}</i>`).join('')}</span></li>`).join('')}</ul></div>
+  </div></section>   <!-- 시안D 11차: 발주처별 실적 · 4년 연속 연간 단가계약(글자만) -->\n` : ''}  <nav class="csd-nav cs9-nav" aria-label="분야"><div class="wrap"><div class="cs9-nav__l">${CASES.map((x) => `<a href="#${x.id}">${esc(x.name)}${x.robot ? '<i class="d" aria-label="로봇 투입 기록 있음"></i>' : ''}</a>`).join('')}</div><span class="cs9-nav__k" aria-hidden="true"><i class="d"></i>로봇 투입 기록 있음</span></div></nav>
+${open ? `${cl ? '' : `  <div class="wrap"><p class="csd__src cso__src">${esc(CASE_SRC.rows)}</p></div>\n`}${CASES.map(openBlock).join('\n')}` : CASES.map(block).join('\n')}${cl ? `\n  <div class="wrap"><p class="cl-note">${esc(CFG.clients.copy.noName)}</p></div>` : ''}
 ` + cta({ h2: CFG.common.cta.title, p: CFG.common.cta.text }) + MAIN_END + footer() + foot(open ? [] : ['cases.js']);
 };
 
@@ -4224,7 +4249,7 @@ ${UNM14.map((b) => `          <li><a href="#${b.id}"><span class="um-cmpm__h">${
 
   <div class="um-view" id="v-robots" data-view="robots">
 ${rlLineup()}
-
+${clientsOn() ? `    <div class="wrap"><section class="clu" aria-labelledby="clu-h"><h2 id="clu-h">${esc(CFG.clients.copy.robotTitle)} ${CFG.clients.robotTotal}건 · ${esc(CFG.clients.robotPeriod)}</h2>${clBars(CFG.clients.robotSum)}<a class="clu__go" href="cases.html">${esc(CFG.clients.copy.robotGo)} ${arrow(14)}</a></section></div>   <!-- 시안D 11차: 로봇을 투입한 공사의 발주처(글자만) -->\n` : ''}
     <div class="wrap"><a class="um-next" href="#method"><span><small>다음</small><b>작업 방식</b><em>개발 배경 · 작업 절차 · 적용 시 고려사항</em></span>${arrow(28)}</a></div>
   </div>
 
